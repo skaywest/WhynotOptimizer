@@ -20,7 +20,7 @@
                         </Border>
                         <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="Whynot" FontSize="17" FontWeight="SemiBold"/>
-                            <TextBlock Text="OPTIMIZER" FontSize="9" Foreground="#7F91AA" CharacterSpacing="2"/>
+                            <TextBlock Text="OPTIMIZER" FontSize="9" Foreground="#7F91AA"/>
                         </StackPanel>
                     </StackPanel>
                     <TextBlock Text="WORKSPACE" Foreground="#71829A" FontSize="10" FontWeight="SemiBold" Margin="8,0,0,12"/>
