@@ -10,6 +10,29 @@ public partial class MainWindow : System.Windows.Window
         InitializeComponent();
     }
 
+
+    private void NavigateOverview_Click(object sender, System.Windows.RoutedEventArgs e) => ShowPage(DashboardPage);
+    private void NavigateWindows_Click(object sender, System.Windows.RoutedEventArgs e) => ShowPage(WindowsPage);
+    private void NavigateGaming_Click(object sender, System.Windows.RoutedEventArgs e) => ShowPage(GamingPage);
+    private void NavigateBackground_Click(object sender, System.Windows.RoutedEventArgs e) => ShowPage(BackgroundPage);
+    private void NavigateServices_Click(object sender, System.Windows.RoutedEventArgs e) => ShowPage(ServicesPage);
+    private void NavigatePrivacy_Click(object sender, System.Windows.RoutedEventArgs e) => ShowPage(PrivacyPage);
+    private void NavigateRestore_Click(object sender, System.Windows.RoutedEventArgs e) => ShowPage(RestorePage);
+
+    private void ShowPage(System.Windows.Controls.StackPanel selectedPage)
+    {
+        DashboardPage.Visibility = System.Windows.Visibility.Collapsed;
+        WindowsPage.Visibility = System.Windows.Visibility.Collapsed;
+        GamingPage.Visibility = System.Windows.Visibility.Collapsed;
+        BackgroundPage.Visibility = System.Windows.Visibility.Collapsed;
+        ServicesPage.Visibility = System.Windows.Visibility.Collapsed;
+        PrivacyPage.Visibility = System.Windows.Visibility.Collapsed;
+        RestorePage.Visibility = System.Windows.Visibility.Collapsed;
+
+        selectedPage.Visibility = System.Windows.Visibility.Visible;
+        StatusText.Text = "Section opened. This preview is read-only; no system settings have been changed.";
+    }
+
     private void ScanButton_Click(object sender, System.Windows.RoutedEventArgs e)
     {
         try
