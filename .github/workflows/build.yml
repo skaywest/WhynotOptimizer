@@ -18,4 +18,24 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - name: Build solution
-        run: dotnet build .\WhynotOptimizer.sln --configuration Release
+        run: dotnet build .\\WhynotOptimizer.sln --configuration Release
+      - name: Publish portable single-file app
+        if: github.event_name != 'pull_request'
+        run: >-
+          dotnet publish .\\src\\WhynotOptimizer.App\\WhynotOptimizer.App.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=None
+          -p:DebugSymbols=false
+          --output .\\artifacts\\publish
+      - name: Upload portable build
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: WhynotOptimizer-win-x64
+          path: artifacts/publish/WhynotOptimizer.exe
+          if-no-files-found: error
+          compression-level: 0
