@@ -151,9 +151,9 @@
                     <TextBlock Text="A change is not safe unless its original state can be restored." Foreground="#91A0B5" Margin="0,6,0,22"/>
                     <Border Background="#151F2E" CornerRadius="11" Padding="18">
                         <StackPanel>
-                            <TextBlock Text="Backup engine is not implemented yet" FontSize="16" FontWeight="SemiBold"/>
-                            <TextBlock Text="No system changes are available until backup creation, integrity checks, audit history and rollback are implemented and tested. This page is informational only." TextWrapping="Wrap" Foreground="#A9BBD2" Margin="0,8,0,0"/>
-                            <TextBlock Text="SAFETY GATE  ·  LOCKED" Foreground="#D8B56D" FontSize="10" FontWeight="Bold" Margin="0,14,0,0"/>
+                            <TextBlock Text="Backup storage foundation added" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="The Core library can now save versioned backup manifests atomically and verify their SHA-256 integrity. The interface for creating, browsing and restoring backups is not implemented yet. No Windows settings are changed." TextWrapping="Wrap" Foreground="#A9BBD2" Margin="0,8,0,0"/>
+                            <TextBlock Text="STORAGE FOUNDATION  ·  NO SYSTEM ACTIONS" Foreground="#76B4FF" FontSize="10" FontWeight="Bold" Margin="0,14,0,0"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>
