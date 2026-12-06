@@ -24,13 +24,13 @@
                         </StackPanel>
                     </StackPanel>
                     <TextBlock Text="WORKSPACE" Foreground="#71829A" FontSize="10" FontWeight="SemiBold" Margin="8,0,0,12"/>
-                    <Button Content="  Overview" HorizontalContentAlignment="Left" Background="#1B3555" Margin="0,0,0,6"/>
-                    <Button Content="  Windows" HorizontalContentAlignment="Left" Background="Transparent" Margin="0,0,0,6"/>
-                    <Button Content="  Gaming" HorizontalContentAlignment="Left" Background="Transparent" Margin="0,0,0,6"/>
-                    <Button Content="  Background apps" HorizontalContentAlignment="Left" Background="Transparent" Margin="0,0,0,6"/>
-                    <Button Content="  Services" HorizontalContentAlignment="Left" Background="Transparent" Margin="0,0,0,6"/>
-                    <Button Content="  Privacy" HorizontalContentAlignment="Left" Background="Transparent" Margin="0,0,0,6"/>
-                    <Button Content="  Restore &amp; backup" HorizontalContentAlignment="Left" Background="Transparent" Margin="0,0,0,6"/>
+                    <Button Content="  Overview" HorizontalContentAlignment="Left" Background="#1B3555" Click="NavigateOverview_Click" Margin="0,0,0,6"/>
+                    <Button Content="  Windows" HorizontalContentAlignment="Left" Background="Transparent" Click="NavigateWindows_Click" Margin="0,0,0,6"/>
+                    <Button Content="  Gaming" HorizontalContentAlignment="Left" Background="Transparent" Click="NavigateGaming_Click" Margin="0,0,0,6"/>
+                    <Button Content="  Background apps" HorizontalContentAlignment="Left" Background="Transparent" Click="NavigateBackground_Click" Margin="0,0,0,6"/>
+                    <Button Content="  Services" HorizontalContentAlignment="Left" Background="Transparent" Click="NavigateServices_Click" Margin="0,0,0,6"/>
+                    <Button Content="  Privacy" HorizontalContentAlignment="Left" Background="Transparent" Click="NavigatePrivacy_Click" Margin="0,0,0,6"/>
+                    <Button Content="  Restore &amp; backup" HorizontalContentAlignment="Left" Background="Transparent" Click="NavigateRestore_Click" Margin="0,0,0,6"/>
                 </StackPanel>
                 <Border DockPanel.Dock="Bottom" Background="#151F2E" CornerRadius="10" Padding="12" Margin="0,18,0,4">
                     <StackPanel>
@@ -43,6 +43,7 @@
 
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="34,30,34,34">
+                <StackPanel x:Name="DashboardPage">
                 <DockPanel Margin="0,0,0,24">
                     <StackPanel>
                         <TextBlock Text="System overview" FontSize="27" FontWeight="SemiBold"/>
@@ -91,6 +92,71 @@
                 </UniformGrid>
                 <TextBlock x:Name="StatusText" Text="Ready. No system settings have been changed." Foreground="#7F91AA" FontSize="11" Margin="2,20,0,0"/>
             </StackPanel>
+                <StackPanel x:Name="WindowsPage" Visibility="Collapsed">
+                    <TextBlock Text="Windows" FontSize="27" FontWeight="SemiBold"/>
+                    <TextBlock Text="Windows settings that can be reviewed without changing critical system behavior." Foreground="#91A0B5" Margin="0,6,0,22"/>
+                    <Border Background="#151F2E" CornerRadius="11" Padding="18">
+                        <StackPanel>
+                            <TextBlock Text="No approved Windows tweaks yet" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="This section will contain only individually verified settings with state detection, a backup and a tested rollback. Windows Update, Defender and essential security components remain protected." TextWrapping="Wrap" Foreground="#A9BBD2" Margin="0,8,0,0"/>
+                            <TextBlock Text="STATUS  ·  READ-ONLY" Foreground="#70D9A7" FontSize="10" FontWeight="Bold" Margin="0,14,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel x:Name="GamingPage" Visibility="Collapsed">
+                    <TextBlock Text="Gaming" FontSize="27" FontWeight="SemiBold"/>
+                    <TextBlock Text="Conservative game-related settings. No game-process access or anti-cheat interaction." Foreground="#91A0B5" Margin="0,6,0,22"/>
+                    <Border Background="#151F2E" CornerRadius="11" Padding="18">
+                        <StackPanel>
+                            <TextBlock Text="Gaming profile is not modified" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="Planned review: Windows Game Mode, capture/background recording controls and per-user options. No HPET, timer, scheduler, network-stack or driver tweaks will be offered without strong evidence and a reliable rollback." TextWrapping="Wrap" Foreground="#A9BBD2" Margin="0,8,0,0"/>
+                            <TextBlock Text="0 APPROVED TWEAKS" Foreground="#76B4FF" FontSize="10" FontWeight="Bold" Margin="0,14,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel x:Name="BackgroundPage" Visibility="Collapsed">
+                    <TextBlock Text="Background apps" FontSize="27" FontWeight="SemiBold"/>
+                    <TextBlock Text="Review startup and background activity without killing processes." Foreground="#91A0B5" Margin="0,6,0,22"/>
+                    <Border Background="#151F2E" CornerRadius="11" Padding="18">
+                        <StackPanel>
+                            <TextBlock Text="No changes will be made automatically" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="Future controls will show the exact app, startup entry and current state before offering an action. Core Windows components and security software will be excluded." TextWrapping="Wrap" Foreground="#A9BBD2" Margin="0,8,0,0"/>
+                            <TextBlock Text="STATUS  ·  NOT IMPLEMENTED" Foreground="#D8B56D" FontSize="10" FontWeight="Bold" Margin="0,14,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel x:Name="ServicesPage" Visibility="Collapsed">
+                    <TextBlock Text="Services" FontSize="27" FontWeight="SemiBold"/>
+                    <TextBlock Text="Windows services are a high-risk area and remain locked until individually validated." Foreground="#91A0B5" Margin="0,6,0,22"/>
+                    <Border Background="#2B2117" BorderBrush="#6D4C27" BorderThickness="1" CornerRadius="11" Padding="18">
+                        <StackPanel>
+                            <TextBlock Text="Protected section" FontSize="16" FontWeight="SemiBold" Foreground="#F0C77B"/>
+                            <TextBlock Text="No service will be disabled in the current development stage. Defender, Windows Update, anti-cheat dependencies, storage and networking services are out of scope for automatic optimization." TextWrapping="Wrap" Foreground="#D8C7A7" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel x:Name="PrivacyPage" Visibility="Collapsed">
+                    <TextBlock Text="Privacy" FontSize="27" FontWeight="SemiBold"/>
+                    <TextBlock Text="Optional user-level privacy controls, with clear explanations." Foreground="#91A0B5" Margin="0,6,0,22"/>
+                    <Border Background="#151F2E" CornerRadius="11" Padding="18">
+                        <StackPanel>
+                            <TextBlock Text="No privacy settings changed" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="Potential items will be limited to documented, reversible preferences. Security, updates, reputation-based protection and core diagnostics required by Windows will not be disabled blindly." TextWrapping="Wrap" Foreground="#A9BBD2" Margin="0,8,0,0"/>
+                            <TextBlock Text="0 APPROVED TWEAKS" Foreground="#76B4FF" FontSize="10" FontWeight="Bold" Margin="0,14,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel x:Name="RestorePage" Visibility="Collapsed">
+                    <TextBlock Text="Restore &amp; backup" FontSize="27" FontWeight="SemiBold"/>
+                    <TextBlock Text="A change is not safe unless its original state can be restored." Foreground="#91A0B5" Margin="0,6,0,22"/>
+                    <Border Background="#151F2E" CornerRadius="11" Padding="18">
+                        <StackPanel>
+                            <TextBlock Text="Backup engine is not implemented yet" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="No system changes are available until backup creation, integrity checks, audit history and rollback are implemented and tested. This page is informational only." TextWrapping="Wrap" Foreground="#A9BBD2" Margin="0,8,0,0"/>
+                            <TextBlock Text="SAFETY GATE  ·  LOCKED" Foreground="#D8B56D" FontSize="10" FontWeight="Bold" Margin="0,14,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
         </ScrollViewer>
     </Grid>
 </Window>
