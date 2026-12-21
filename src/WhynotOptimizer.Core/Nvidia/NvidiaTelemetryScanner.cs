@@ -16,11 +16,11 @@ public sealed class NvidiaTelemetryScanner
     private const string TelemetryHost = "prod.otel.kaizen.nvidia.com";
 
     private static readonly Regex JsonLogLevel = new(
-        @"(?<prefix>""logLevel""\s*:\s*)(?<value>[1-6])\\b",
+        @"(?<prefix>""logLevel""\s*:\s*)(?<value>[1-6])\b\b",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     private static readonly Regex ConfLogLevel = new(
-        @"(?<prefix>""?LogLevel""?\s*[:=]\s*)(?<value>[1-6])",
+        @"(?<prefix>""?LogLevel""?\s*[:=]\s*)(?<value>[1-6])\b",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     public IReadOnlyList<NvidiaTelemetryFinding> Scan() => ScanRoots(GetNvidiaRoots());
