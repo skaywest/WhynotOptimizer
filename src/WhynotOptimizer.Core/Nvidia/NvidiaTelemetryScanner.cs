@@ -76,8 +76,8 @@ public sealed class NvidiaTelemetryScanner
     private static string BuildPreview(string content, string extension, bool endpointFound)
     {
         var preview = extension.Equals(".json", StringComparison.OrdinalIgnoreCase)
-            ? JsonLogLevel.Replace(content, "\${prefix}0")
-            : ConfLogLevel.Replace(content, "\${prefix}0");
+            ? JsonLogLevel.Replace(content, "${prefix}0")
+            : ConfLogLevel.Replace(content, "${prefix}0");
 
         if (endpointFound)
             preview = Regex.Replace(preview, Regex.Escape(TelemetryHost), "0.0.0.0",
