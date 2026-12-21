@@ -9,7 +9,8 @@ public sealed record BackupEntry(
     string Target,
     string ValueKind,
     string? OriginalValue,
-    DateTime CapturedAtUtc);
+    DateTime CapturedAtUtc,
+    string? AppliedValueSha256 = null);
 
 /// <summary>
 /// Versioned record of original values captured before a future system change.
