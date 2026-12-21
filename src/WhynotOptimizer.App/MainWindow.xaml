@@ -165,12 +165,16 @@
                         <StackPanel>
                             <TextBlock Text="Safe discovery scope" FontSize="15" FontWeight="SemiBold"/>
                             <TextBlock Text="Scans NVIDIA Corporation folders under Program Files and ProgramData for CONF/JSON LogLevel values and the NvTelemetry.json endpoint. DriverStore, INF files, services, plugins and AI/MCP components are excluded." Foreground="#A9BBD2" TextWrapping="Wrap" Margin="0,7,0,14"/>
-                            <Button Content="Scan NVIDIA configuration" Width="220" HorizontalAlignment="Left" Click="ScanNvidiaButton_Click"/>
+                            <WrapPanel>
+                                <Button Content="Scan configuration" Width="170" Margin="0,0,8,0" Click="ScanNvidiaButton_Click"/>
+                                <Button Content="Apply safe logging changes" Width="210" Margin="0,0,8,0" Click="ApplyNvidiaButton_Click"/>
+                                <Button Content="Restore from backup…" Width="170" Click="RestoreNvidiaButton_Click"/>
+                            </WrapPanel>
                         </StackPanel>
                     </Border>
                     <TextBlock x:Name="NvidiaStatusText" Text="Not scanned yet." Foreground="#91A0B5" Margin="0,0,0,10"/>
                     <TextBox x:Name="NvidiaResultsText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MinHeight="280" Background="#101927" Foreground="#D8E2F0" BorderBrush="#26364B" Padding="12" FontFamily="Consolas" FontSize="11"/>
-                    <TextBlock Text="Next stage: verified per-file backups, explicit apply action and hash-checked rollback. This scan is strictly read-only." Foreground="#D8B56D" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                    <TextBlock Text="Apply changes only after scanning. Originals are backed up first; rollback restores a file only if its current hash still matches the version WhynotOptimizer applied." Foreground="#D8B56D" TextWrapping="Wrap" Margin="0,12,0,0"/>
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>
