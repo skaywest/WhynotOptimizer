@@ -143,7 +143,7 @@ public sealed class NvidiaTelemetryRegistryEditorTests
             Assert.Inconclusive("Windows Registry tests require Windows.");
 
         var id = Guid.NewGuid().ToString("N");
-        var keyPath = $@"Software\\WhynotOptimizer.Tests\\{id}";
+        var keyPath = $@"Software\WhynotOptimizer.Tests\{id}";
         var backupDirectory = Path.Combine(Path.GetTempPath(), "WhynotOptimizer.RegistryTests", id);
         Directory.CreateDirectory(backupDirectory);
 
@@ -153,7 +153,7 @@ public sealed class NvidiaTelemetryRegistryEditorTests
             using (var key = root.CreateSubKey(keyPath))
                 key!.SetValue("UnrelatedValue", 7, RegistryValueKind.DWord);
 
-            var appliedHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("DWord\\0" + "7")));
+            var appliedHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("DWord\0" + "7")));
             var now = DateTime.UtcNow;
             var manifest = new BackupManifest(
                 BackupStore.CurrentSchemaVersion,
@@ -162,7 +162,7 @@ public sealed class NvidiaTelemetryRegistryEditorTests
                 now,
                 new[]
                 {
-                    new BackupEntry("unrelated", "CurrentUser\\\\" + keyPath + "|UnrelatedValue",
+                    new BackupEntry("unrelated", "CurrentUser\\" + keyPath + "|UnrelatedValue",
                         "Registry:DWord", "1", now, appliedHash)
                 });
             var store = new BackupStore();
