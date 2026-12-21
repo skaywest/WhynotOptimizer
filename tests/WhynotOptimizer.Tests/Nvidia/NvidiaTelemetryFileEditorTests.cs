@@ -22,13 +22,12 @@ public sealed class NvidiaTelemetryFileEditorTests
     [TestCleanup]
     public void Cleanup()
     {
-        var parent = Directory.GetParent(_root)?.Parent?.FullName;
+        var parent = Directory.GetParent(_root)?.FullName;
         if (parent is not null && Directory.Exists(parent))
             Directory.Delete(parent, recursive: true);
 
-        var backupParent = Directory.GetParent(_backupRoot)?.FullName;
-        if (backupParent is not null && Directory.Exists(backupParent))
-            Directory.Delete(backupParent, recursive: true);
+        if (Directory.Exists(_backupRoot))
+            Directory.Delete(_backupRoot, recursive: true);
     }
 
     [TestMethod]
