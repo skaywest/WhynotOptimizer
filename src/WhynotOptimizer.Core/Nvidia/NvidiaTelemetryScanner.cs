@@ -23,12 +23,28 @@ public sealed class NvidiaTelemetryScanner
         @"(?<prefix>""?LogLevel""?\s*[:=]\s*)(?<value>[1-6])",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
-    public IReadOnlyList<NvidiaTelemetryFinding> Scan()
+    public IReadOnlyList<NvidiaTelemetryFinding> Scan() => ScanRoots(GetNvidiaRoots());
+
+    public IReadOnlyList<NvidiaTelemetryFinding> ScanRoots(IEnumerable<string> roots)
     {
-        var roots = GetNvidiaRoots();
+        ArgumentNullException.ThrowIfNull(roots);
         var findings = new List<NvidiaTelemetryFinding>();
-        foreach (var root in roots)
+        foreach (var candidateRoot in roots)
         {
+            if (string.IsNullOrWhiteSpace(candidateRoot) || !Directory.Exists(candidateRoot))
+                continue;
+
+            string root;
+            try { root = Path.GetFullPath(candidateRoot); }
+            catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException) { continue; }
+
+            try
+            {
+                if ((File.GetAttributes(root) & FileAttributes.ReparsePoint) != 0)
+                    continue;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException) { continue; }
+
             foreach (var path in EnumerateCandidateFiles(root))
             {
                 try
