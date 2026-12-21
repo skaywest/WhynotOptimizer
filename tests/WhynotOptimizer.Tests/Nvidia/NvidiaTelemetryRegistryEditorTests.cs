@@ -103,4 +103,29 @@ public sealed class NvidiaTelemetryRegistryEditorTests
                 Directory.Delete(backupPath, recursive: true);
         }
     }
+    [TestMethod]
+    public void Scan_IgnoresMissingKeysAndUnexpectedValueTypes()
+    {
+        if (!OperatingSystem.IsWindows())
+            Assert.Inconclusive("Windows Registry tests require Windows.");
+
+        var id = Guid.NewGuid().ToString("N");
+        var rootPath = $@"Software\\WhynotOptimizer.Tests\\{id}";
+        var basePath = rootPath + @"\\Parameters\\LocalSystem";
+        try
+        {
+            using (var root = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64))
+            using (var key = root.CreateSubKey(basePath + @"\\NvcDispCorePlugin"))
+                key!.SetValue("LogLevel", "5", RegistryValueKind.String);
+
+            var editor = new NvidiaTelemetryRegistryEditor(null, RegistryHive.CurrentUser, basePath);
+            Assert.AreEqual(0, editor.Scan().Count);
+        }
+        finally
+        {
+            using var root = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64);
+            root.DeleteSubKeyTree(rootPath, throwOnMissingSubKey: false);
+        }
+    }
+
 }
