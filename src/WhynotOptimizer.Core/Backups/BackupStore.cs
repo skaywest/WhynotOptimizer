@@ -127,6 +127,10 @@ public sealed class BackupStore
                 throw new InvalidDataException($"Capture time must be UTC for entry '{entry.Id}'.");
             if (entry.OriginalValue?.Length > 1024 * 1024)
                 throw new InvalidDataException($"Original value is too large for entry '{entry.Id}'.");
+            if (entry.AppliedValueSha256 is not null &&
+                (entry.AppliedValueSha256.Length != 64 ||
+                 !entry.AppliedValueSha256.All(Uri.IsHexDigit)))
+                throw new InvalidDataException($"Applied value hash is invalid for entry '{entry.Id}'.");
         }
     }
 }
