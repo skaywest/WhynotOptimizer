@@ -261,7 +261,9 @@ public sealed class NvidiaTelemetryFileEditor
                     part.Equals("FileRepository", StringComparison.OrdinalIgnoreCase) ||
                     part.Equals("Installer2", StringComparison.OrdinalIgnoreCase) ||
                     part.Equals("Download", StringComparison.OrdinalIgnoreCase) ||
-                    part.Equals("Temp", StringComparison.OrdinalIgnoreCase)))
+                    part.Equals("Downloads", StringComparison.OrdinalIgnoreCase) ||
+                    part.Equals("Temp", StringComparison.OrdinalIgnoreCase) ||
+                    part.Equals("Logs", StringComparison.OrdinalIgnoreCase)))
                     return false;
 
                 return File.Exists(fullPath);
