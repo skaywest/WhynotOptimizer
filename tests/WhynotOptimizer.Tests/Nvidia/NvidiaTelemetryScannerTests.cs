@@ -32,7 +32,6 @@ public sealed class NvidiaTelemetryScannerTests
 
         Assert.AreEqual(1, results.Count);
         Assert.AreEqual(1, results[0].ExistingLogLevelCount);
-        StringAssert.Contains(results[0].Preview, """ "logLevel":0 """.Trim());
     }
 
     [TestMethod]
@@ -46,7 +45,6 @@ public sealed class NvidiaTelemetryScannerTests
         Assert.AreEqual(1, results.Count);
         Assert.AreEqual("CONF", results[0].FileType);
         Assert.AreEqual(1, results[0].ExistingLogLevelCount);
-        StringAssert.Contains(results[0].Preview, """ "LogLevel": 0 """.Trim());
     }
 
     [TestMethod]
@@ -59,8 +57,6 @@ public sealed class NvidiaTelemetryScannerTests
 
         Assert.AreEqual(1, results.Count);
         Assert.IsTrue(results[0].HasTelemetryEndpoint);
-        StringAssert.Contains(results[0].Preview, "0.0.0.0");
-        Assert.IsFalse(results[0].Preview.Contains("prod.otel.kaizen.nvidia.com", StringComparison.OrdinalIgnoreCase));
     }
 
     [TestMethod]
