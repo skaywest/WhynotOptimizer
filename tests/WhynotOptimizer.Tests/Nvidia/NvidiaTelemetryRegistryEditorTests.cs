@@ -1,4 +1,5 @@
 using Microsoft.Win32;
+using System.Runtime.Versioning;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using WhynotOptimizer.Core.Nvidia;
 
@@ -8,6 +9,7 @@ namespace WhynotOptimizer.Tests.Nvidia;
 public sealed class NvidiaTelemetryRegistryEditorTests
 {
     [TestMethod]
+    [SupportedOSPlatform("windows")]
     public void ScanAndApply_RestoreExactExistingRegistryValues()
     {
         if (!OperatingSystem.IsWindows())
@@ -66,6 +68,7 @@ public sealed class NvidiaTelemetryRegistryEditorTests
     }
 
     [TestMethod]
+    [SupportedOSPlatform("windows")]
     public void Restore_SkipsRegistryValueChangedAfterApply()
     {
         if (!OperatingSystem.IsWindows())
@@ -104,6 +107,7 @@ public sealed class NvidiaTelemetryRegistryEditorTests
         }
     }
     [TestMethod]
+    [SupportedOSPlatform("windows")]
     public void Scan_IgnoresMissingKeysAndUnexpectedValueTypes()
     {
         if (!OperatingSystem.IsWindows())
