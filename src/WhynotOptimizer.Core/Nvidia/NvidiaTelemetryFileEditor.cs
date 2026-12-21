@@ -60,7 +60,7 @@ public sealed class NvidiaTelemetryFileEditor
                 catch (JsonException) { continue; }
             }
 
-            var modifiedBytes = encoding.GetBytes(modifiedText);
+            var modifiedBytes = encoding.GetPreamble().Concat(encoding.GetBytes(modifiedText)).ToArray();
             var afterHash = Convert.ToHexString(SHA256.HashData(modifiedBytes));
             changes.Add(new PendingFileChange(finding.Path, originalBytes, modifiedBytes, afterHash,
                 info.LastWriteTimeUtc));
@@ -96,8 +96,8 @@ public sealed class NvidiaTelemetryFileEditor
             foreach (var change in changes)
             {
                 AtomicReplace(change.Path, change.ModifiedBytes);
-                File.SetLastWriteTimeUtc(change.Path, change.OriginalLastWriteUtc);
                 applied.Add(change);
+                File.SetLastWriteTimeUtc(change.Path, change.OriginalLastWriteUtc);
             }
         }
         catch (Exception applyError)
@@ -224,6 +224,13 @@ public sealed class NvidiaTelemetryFileEditor
         var roots = GetAllowedRoots();
         foreach (var root in roots)
         {
+            try
+            {
+                if ((File.GetAttributes(root) & FileAttributes.ReparsePoint) != 0)
+                    continue;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException) { continue; }
+
             var prefix = Path.TrimEndingDirectorySeparator(root) + Path.DirectorySeparatorChar;
             if (!fullPath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
                 continue;
