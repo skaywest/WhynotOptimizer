@@ -81,7 +81,7 @@ public sealed class NvidiaTelemetryRegistryEditor
                             RegistryValueOptions.DoNotExpandEnvironmentNames) as string;
                         if (raw is not null)
                         {
-                            var updated = WatchdogRegex.Replace(raw, "\u0024{prefix}0\u0024{suffix}");
+                            var updated = WatchdogRegex.Replace(raw, "$" + "{prefix}0" + "$" + "{suffix}");
                             if (!string.Equals(raw, updated, StringComparison.Ordinal))
                                 findings.Add(new NvidiaRegistryFinding(sessionPath, "Parameters", kind, raw, updated));
                         }
