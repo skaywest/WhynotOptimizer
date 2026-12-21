@@ -113,4 +113,29 @@ public sealed class NvidiaTelemetryFileEditorTests
                 File.Delete(outside);
         }
     }
+    [TestMethod]
+    public void Apply_RejectsExcludedDownloadAndLogsDirectories()
+    {
+        var excludedNames = new[] { "Download", "Downloads", "Logs" };
+        var findings = new List<NvidiaTelemetryFinding>();
+        var paths = new List<string>();
+
+        foreach (var name in excludedNames)
+        {
+            var directory = Path.Combine(_root, name);
+            Directory.CreateDirectory(directory);
+            var path = Path.Combine(directory, "config.json");
+            File.WriteAllText(path, """{"logLevel":5}""");
+            paths.Add(path);
+            findings.Add(new NvidiaTelemetryFinding(path, "JSON", 1, false));
+        }
+
+        var editor = new NvidiaTelemetryFileEditor(allowedRoots: new[] { _root });
+        var applied = editor.Apply(findings, _backupRoot, "0.1.0-test");
+
+        Assert.AreEqual(0, applied.FilesChanged);
+        foreach (var path in paths)
+            Assert.AreEqual("""{"logLevel":5}""", File.ReadAllText(path));
+    }
+
 }
