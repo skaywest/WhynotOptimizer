@@ -72,8 +72,7 @@ public sealed class NvidiaTelemetryScanner
                         path,
                         extension.Equals(".json", StringComparison.OrdinalIgnoreCase) ? "JSON" : "CONF",
                         logMatches,
-                        endpointFound,
-                        BuildPreview(content, extension, endpointFound)));
+                        endpointFound));
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or
                                            System.Security.SecurityException or DecoderFallbackException)
@@ -87,19 +86,6 @@ public sealed class NvidiaTelemetryScanner
             .DistinctBy(x => x.Path, StringComparer.OrdinalIgnoreCase)
             .OrderBy(x => x.Path, StringComparer.OrdinalIgnoreCase)
             .ToArray();
-    }
-
-    private static string BuildPreview(string content, string extension, bool endpointFound)
-    {
-        var preview = extension.Equals(".json", StringComparison.OrdinalIgnoreCase)
-            ? JsonLogLevel.Replace(content, "${prefix}0")
-            : ConfLogLevel.Replace(content, "${prefix}0");
-
-        if (endpointFound)
-            preview = Regex.Replace(preview, Regex.Escape(TelemetryHost), "0.0.0.0",
-                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-
-        return preview;
     }
 
     private static IEnumerable<string> GetNvidiaRoots()
@@ -183,5 +169,4 @@ public sealed record NvidiaTelemetryFinding(
     string Path,
     string FileType,
     int ExistingLogLevelCount,
-    bool HasTelemetryEndpoint,
-    string Preview);
+    bool HasTelemetryEndpoint);
