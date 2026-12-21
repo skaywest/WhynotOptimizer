@@ -17,7 +17,7 @@ public sealed class NvidiaTelemetryFileEditor
     private const string TelemetryHost = "prod.otel.kaizen.nvidia.com";
 
     private static readonly Regex JsonLogLevel = new(
-        @"(?<prefix>""logLevel""\s*:\s*)(?<value>[1-6])\b\b",
+        @"(?<prefix>""logLevel""\s*:\s*)(?<value>[1-6])\b",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     private static readonly Regex ConfLogLevel = new(
