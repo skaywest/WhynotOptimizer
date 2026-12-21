@@ -160,7 +160,7 @@
                 </StackPanel>
                 <StackPanel x:Name="NvidiaPage" Visibility="Collapsed">
                     <TextBlock Text="NVIDIA Telemetry" FontSize="27" FontWeight="SemiBold"/>
-                    <TextBlock Text="Read-only discovery of NVIDIA logging and telemetry configuration. No files or registry values are modified." Foreground="#91A0B5" TextWrapping="Wrap" Margin="0,6,0,22"/>
+                    <TextBlock Text="Review the exact NVIDIA logging targets before applying changes. Each operation creates a backup and has a guarded restore." Foreground="#91A0B5" TextWrapping="Wrap" Margin="0,6,0,22"/>
                     <Border Background="#14243A" BorderBrush="#23466D" BorderThickness="1" CornerRadius="11" Padding="18" Margin="0,0,0,14">
                         <StackPanel>
                             <TextBlock Text="Safe discovery scope" FontSize="15" FontWeight="SemiBold"/>
@@ -172,9 +172,19 @@
                             </WrapPanel>
                         </StackPanel>
                     </Border>
+                    <Border Background="#151F2E" CornerRadius="11" Padding="18" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="NVIDIA driver registry logging" FontSize="15" FontWeight="SemiBold"/>
+                            <TextBlock Text="Checks only existing LogLevel DWORD values for NvcDispCorePlugin and Watchdog, plus the existing Watchdog\\Session Parameters string. Missing keys/values and unexpected types are left untouched." Foreground="#A9BBD2" TextWrapping="Wrap" Margin="0,7,0,14"/>
+                            <WrapPanel>
+                                <Button Content="Scan registry" Width="150" Margin="0,0,8,0" Click="ScanNvidiaRegistryButton_Click"/>
+                                <Button Content="Apply registry logging changes" Width="230" Click="ApplyNvidiaRegistryButton_Click"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
                     <TextBlock x:Name="NvidiaStatusText" Text="Not scanned yet." Foreground="#91A0B5" Margin="0,0,0,10"/>
                     <TextBox x:Name="NvidiaResultsText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MinHeight="280" Background="#101927" Foreground="#D8E2F0" BorderBrush="#26364B" Padding="12" FontFamily="Consolas" FontSize="11"/>
-                    <TextBlock Text="Apply changes only after scanning. Originals are backed up first; rollback restores a file only if its current hash still matches the version WhynotOptimizer applied." Foreground="#D8B56D" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                    <TextBlock Text="Registry and file changes are separate manual actions. Restore checks each current value/hash and never overwrites a value that has changed since WhynotOptimizer applied it. No NVIDIA service is stopped or restarted." Foreground="#D8B56D" TextWrapping="Wrap" Margin="0,12,0,0"/>
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>
