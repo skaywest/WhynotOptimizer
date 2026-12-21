@@ -28,7 +28,7 @@ public sealed class NvidiaTelemetryRegistryEditor
     {
     }
 
-    // Alternate hive/path is exposed for isolated tests; production UI uses the
+    // An internal alternate hive/path constructor supports isolated tests; production UI uses the
     // parameterless constructor and therefore the fixed HKLM allow-list.
     internal NvidiaTelemetryRegistryEditor(BackupStore? backupStore, RegistryHive hive, string basePath)
     {
@@ -63,6 +63,7 @@ public sealed class NvidiaTelemetryRegistryEditor
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
+            catch (System.Security.SecurityException) { }
         }
 
         var sessionPath = $@"{_basePath}\Watchdog\Session";
