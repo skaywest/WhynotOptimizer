@@ -141,12 +141,16 @@ public partial class MainWindow : System.Windows.Window
         NvidiaStatusText.Text = "Validating backup and checking current file hashes…";
         try
         {
-            var editor = new NvidiaTelemetryFileEditor(new BackupStore());
-            var result = await Task.Run(() => editor.Restore(dialog.FileName));
-            NvidiaStatusText.Text = $"Restore finished. Restored: {result.FilesRestored}; skipped: {result.FilesSkipped}.";
-            NvidiaResultsText.Text = result.Messages.Count == 0
-                ? "All eligible files were restored. Files changed since the backup are never overwritten."
-                : string.Join(Environment.NewLine, result.Messages);
+            var store = new BackupStore();
+            var fileResult = await Task.Run(() => new NvidiaTelemetryFileEditor(store).Restore(dialog.FileName));
+            var registryResult = await Task.Run(() => new NvidiaTelemetryRegistryEditor(store).Restore(dialog.FileName));
+            var restored = fileResult.FilesRestored + registryResult.ValuesRestored;
+            var skipped = fileResult.FilesSkipped + registryResult.ValuesSkipped;
+            var messages = fileResult.Messages.Concat(registryResult.Messages).ToArray();
+            NvidiaStatusText.Text = $"Restore finished. Restored: {restored}; skipped: {skipped}.";
+            NvidiaResultsText.Text = messages.Length == 0
+                ? "All matching backup entries were restored. Entries changed since apply were not overwritten."
+                : string.Join(Environment.NewLine, messages);
         }
         catch (Exception ex)
         {
@@ -182,6 +186,82 @@ public partial class MainWindow : System.Windows.Window
         catch (Exception ex)
         {
             NvidiaStatusText.Text = "Scan failed.";
+            NvidiaResultsText.Text = ex.Message;
+        }
+    }
+
+
+    private async void ScanNvidiaRegistryButton_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        NvidiaStatusText.Text = "Scanning the three allow-listed NVIDIA registry targets…";
+        try
+        {
+            var findings = await Task.Run(() => new NvidiaTelemetryRegistryEditor().Scan());
+            NvidiaStatusText.Text = $"Registry scan completed. Found {findings.Count} value(s) that can be reduced. No changes were made.";
+            NvidiaResultsText.Text = findings.Count == 0
+                ? "No existing supported NVIDIA registry logging values need changing. Missing keys, missing values, unexpected types and values already set to 0 are ignored."
+                : string.Join(Environment.NewLine + Environment.NewLine, findings.Select((item, index) =>
+                    $"{index + 1}. HKLM\\{item.KeyPath}\\{item.ValueName}{Environment.NewLine}" +
+                    $"   Type: {item.ValueKind}; current: {item.CurrentValue}; proposed: {item.ProposedValue}"));
+        }
+        catch (Exception ex)
+        {
+            NvidiaStatusText.Text = "Registry scan failed.";
+            NvidiaResultsText.Text = ex.Message;
+        }
+    }
+
+    private async void ApplyNvidiaRegistryButton_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        if (!IsAdministrator())
+        {
+            System.Windows.MessageBox.Show(
+                "Run WhynotOptimizer as Administrator before changing NVIDIA registry values.",
+                "Administrator required", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+            return;
+        }
+
+        var openApps = GetOpenNvidiaUiApps();
+        if (openApps.Length > 0)
+        {
+            System.Windows.MessageBox.Show(
+                "Close NVIDIA App and NVIDIA Control Panel before applying changes.\n\nOpen: " +
+                string.Join(", ", openApps),
+                "NVIDIA applications are running", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+            return;
+        }
+
+        var confirm = System.Windows.MessageBox.Show(
+            "Only existing values will be changed:\n" +
+            "• NvcDispCorePlugin\\LogLevel (DWORD 1–6 → 0)\n" +
+            "• Watchdog\\LogLevel (DWORD 1–6 → 0)\n" +
+            "• Watchdog\\Session\\Parameters (-r -l 1–6 -p → -r -l 0 -p)\n\n" +
+            "Original data and registry types are backed up first. Missing keys/values are not created. " +
+            "No services, plugins, driver files, VBS/HVCI or anti-cheat settings are touched. Continue?",
+            "Apply NVIDIA registry logging changes",
+            System.Windows.MessageBoxButton.YesNo,
+            System.Windows.MessageBoxImage.Warning);
+        if (confirm != System.Windows.MessageBoxResult.Yes)
+            return;
+
+        NvidiaStatusText.Text = "Re-scanning registry and preparing backup…";
+        try
+        {
+            var backupDirectory = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "WhynotOptimizer", "Backups");
+            var editor = new NvidiaTelemetryRegistryEditor(new BackupStore());
+            var result = await Task.Run(() => editor.Apply(backupDirectory, "0.1.0-dev"));
+            NvidiaStatusText.Text = result.Message;
+            NvidiaResultsText.Text = result.ValuesChanged == 0
+                ? result.Message
+                : $"{result.Message}{Environment.NewLine}{Environment.NewLine}" +
+                  $"Registry values changed: {result.ValuesChanged}{Environment.NewLine}" +
+                  $"Backup: {result.BackupPath}";
+        }
+        catch (Exception ex)
+        {
+            NvidiaStatusText.Text = "Registry update failed. Check backup and rollback details.";
             NvidiaResultsText.Text = ex.Message;
         }
     }
