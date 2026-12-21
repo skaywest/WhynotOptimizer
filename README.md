@@ -4,7 +4,7 @@ Portable Windows 11 optimization utility focused on stability, reversibility and
 
 ## Status
 
-**Early foundation.** The NVIDIA Telemetry section now includes explicit, reversible configuration-file logging controls. All other optimization categories remain read-only.
+**Early foundation.** The NVIDIA Telemetry section includes explicit, reversible configuration-file and narrowly scoped registry logging controls. All other optimization categories remain read-only.
 
 ## Design principles
 
@@ -25,9 +25,11 @@ The dedicated NVIDIA Telemetry page can scan NVIDIA Corporation folders under Pr
 - The documented `prod.otel.kaizen.nvidia.com` host is replaced with `0.0.0.0` only in `NvTelemetry.json`.
 - A versioned backup of original file bytes is written before any target file is changed.
 - Restore verifies the current file SHA-256 against the version applied by WhynotOptimizer and skips files that have changed since then.
-- The UI requires administrator rights, explicit confirmation, and NVIDIA App / NVIDIA Control Panel to be closed before applying.
+- Existing HKLM values are changed only when their keys, names and types match: `NvcDispCorePlugin\\LogLevel` and `Watchdog\\LogLevel` (DWORD 1–6 to 0), plus `Watchdog\\Session\\Parameters` (only the exact `-r -l 1–6 -p` argument pattern). Missing keys/values are never created.
+- Registry backups preserve the original value and registry type. Restore verifies a hash of the current value and skips externally changed values.
+- The UI requires administrator rights, explicit confirmation, and NVIDIA App / NVIDIA Control Panel to be closed before applying. Registry and file changes are separate manual actions.
 
-Not included: DriverStore, INF/NVI installer patching, `arguments.txt`, registry changes, driver services, optional telemetry plugins, AI/MCP components, or any Windows security / anti-cheat component. Missing `LogLevel` values are not inserted. Invalid JSON files are skipped.
+Not included: DriverStore, INF/NVI installer patching, `arguments.txt`, driver services, optional telemetry plugins, AI/MCP components, or any Windows security / anti-cheat component. Missing `LogLevel` values are not inserted. Invalid JSON files are skipped.
 
 Reducing log levels may reduce diagnostic detail. The endpoint change affects only that exact hostname in that exact file; it does not disable all NVIDIA telemetry. NVIDIA App or driver updates may overwrite these changes. No FPS improvement or SSD-write reduction is guaranteed; verify actual disk activity on the target system.
 
@@ -56,4 +58,4 @@ The first release will be a portable EXE. The application will not install a ser
 
 ## Safety status
 
-The general Windows, Gaming, Background, Services and Privacy sections remain read-only. NVIDIA telemetry file changes are the only currently implemented system modification, and are protected by per-file backups and hash-checked rollback.
+The general Windows, Gaming, Background, Services and Privacy sections remain read-only. NVIDIA telemetry file and registry changes are the only currently implemented system modifications, each protected by a backup and hash-checked rollback.
