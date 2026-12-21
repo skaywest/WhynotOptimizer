@@ -25,9 +25,17 @@ public sealed class NvidiaTelemetryFileEditor
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     private readonly BackupStore _backupStore;
+    private readonly string[] _allowedRoots;
 
-    public NvidiaTelemetryFileEditor(BackupStore? backupStore = null) =>
+    public NvidiaTelemetryFileEditor(BackupStore? backupStore = null, IEnumerable<string>? allowedRoots = null)
+    {
         _backupStore = backupStore ?? new BackupStore();
+        _allowedRoots = (allowedRoots ?? GetAllowedRoots())
+            .Where(Directory.Exists)
+            .Select(Path.GetFullPath)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
 
     public NvidiaTelemetryApplyResult Apply(
         IEnumerable<NvidiaTelemetryFinding> findings,
@@ -207,7 +215,7 @@ public sealed class NvidiaTelemetryFileEditor
         return (utf8.GetString(bytes), utf8);
     }
 
-    private static bool IsAllowedNvidiaFile(string path)
+    private bool IsAllowedNvidiaFile(string path)
     {
         if (string.IsNullOrWhiteSpace(path))
             return false;
@@ -221,8 +229,7 @@ public sealed class NvidiaTelemetryFileEditor
             !extension.Equals(".conf", StringComparison.OrdinalIgnoreCase))
             return false;
 
-        var roots = GetAllowedRoots();
-        foreach (var root in roots)
+        foreach (var root in _allowedRoots)
         {
             try
             {
