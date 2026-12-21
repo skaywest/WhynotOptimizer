@@ -110,12 +110,12 @@ public sealed class NvidiaTelemetryRegistryEditorTests
             Assert.Inconclusive("Windows Registry tests require Windows.");
 
         var id = Guid.NewGuid().ToString("N");
-        var rootPath = $@"Software\\WhynotOptimizer.Tests\\{id}";
-        var basePath = rootPath + @"\\Parameters\\LocalSystem";
+        var rootPath = $@"Software\WhynotOptimizer.Tests\{id}";
+        var basePath = rootPath + @"\Parameters\LocalSystem";
         try
         {
             using (var root = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64))
-            using (var key = root.CreateSubKey(basePath + @"\\NvcDispCorePlugin"))
+            using (var key = root.CreateSubKey(basePath + @"\NvcDispCorePlugin"))
                 key!.SetValue("LogLevel", "5", RegistryValueKind.String);
 
             var editor = new NvidiaTelemetryRegistryEditor(null, RegistryHive.CurrentUser, basePath);
