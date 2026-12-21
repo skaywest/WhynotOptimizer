@@ -182,7 +182,7 @@ public sealed class NvidiaTelemetryRegistryEditor
             if (!entry.ValueKind.StartsWith("Registry:", StringComparison.Ordinal))
                 continue;
             if (!TryParseTarget(entry.Target, out var keyPath, out var valueName) ||
-                !IsAllowedKeyPath(keyPath))
+                !IsAllowedTarget(keyPath, valueName))
             {
                 skipped++;
                 messages.Add($"Skipped out-of-scope registry backup entry: {entry.Id}");
@@ -239,10 +239,13 @@ public sealed class NvidiaTelemetryRegistryEditor
         return new NvidiaRegistryRestoreResult(restored, skipped, messages);
     }
 
-    private bool IsAllowedKeyPath(string path) =>
-        path.Equals(_basePath + @"\NvcDispCorePlugin", StringComparison.OrdinalIgnoreCase) ||
-        path.Equals(_basePath + @"\Watchdog", StringComparison.OrdinalIgnoreCase) ||
-        path.Equals(_basePath + @"\Watchdog\Session", StringComparison.OrdinalIgnoreCase);
+    private bool IsAllowedTarget(string keyPath, string valueName) =>
+        (keyPath.Equals(_basePath + @"\NvcDispCorePlugin", StringComparison.OrdinalIgnoreCase) &&
+         valueName.Equals("LogLevel", StringComparison.OrdinalIgnoreCase)) ||
+        (keyPath.Equals(_basePath + @"\Watchdog", StringComparison.OrdinalIgnoreCase) &&
+         valueName.Equals("LogLevel", StringComparison.OrdinalIgnoreCase)) ||
+        (keyPath.Equals(_basePath + @"\Watchdog\Session", StringComparison.OrdinalIgnoreCase) &&
+         valueName.Equals("Parameters", StringComparison.OrdinalIgnoreCase));
 
     private string FormatTarget(string keyPath, string valueName) =>
         _hive + @"\" + keyPath + "|" + valueName;
@@ -258,7 +261,7 @@ public sealed class NvidiaTelemetryRegistryEditor
             return false;
         keyPath = target[prefix.Length..separator];
         valueName = target[(separator + 1)..];
-        return IsAllowedKeyPath(keyPath);
+        return IsAllowedTarget(keyPath, valueName);
     }
 
     private static string ReadCanonicalValue(RegistryKey key, string name, RegistryValueKind kind)
