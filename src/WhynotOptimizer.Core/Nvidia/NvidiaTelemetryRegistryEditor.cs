@@ -30,7 +30,7 @@ public sealed class NvidiaTelemetryRegistryEditor
 
     // Alternate hive/path is exposed for isolated tests; production UI uses the
     // parameterless constructor and therefore the fixed HKLM allow-list.
-    public NvidiaTelemetryRegistryEditor(BackupStore? backupStore, RegistryHive hive, string basePath)
+    internal NvidiaTelemetryRegistryEditor(BackupStore? backupStore, RegistryHive hive, string basePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(basePath);
         _backupStore = backupStore ?? new BackupStore();
