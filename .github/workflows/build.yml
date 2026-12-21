@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'feature/**' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -22,7 +22,7 @@ jobs:
       - name: Build solution
         run: dotnet build .\\WhynotOptimizer.sln --configuration Release
       - name: Publish portable single-file app
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         run: >-
           dotnet publish .\\src\\WhynotOptimizer.App\\WhynotOptimizer.App.csproj
           --configuration Release
@@ -34,7 +34,7 @@ jobs:
           -p:DebugSymbols=false
           --output .\\artifacts\\publish
       - name: Upload portable build
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: actions/upload-artifact@v4
         with:
           name: WhynotOptimizer-win-x64
