@@ -99,7 +99,7 @@ public sealed class NvidiaTelemetryFileEditorTests
         try
         {
             File.WriteAllText(outside, """{"logLevel":5}""");
-            var finding = new NvidiaTelemetryFinding(outside, "JSON", 1, false, """{"logLevel":0}""");
+            var finding = new NvidiaTelemetryFinding(outside, "JSON", 1, false);
             var editor = new NvidiaTelemetryFileEditor(allowedRoots: new[] { _root });
 
             var applied = editor.Apply(new[] { finding }, _backupRoot, "0.1.0-test");
