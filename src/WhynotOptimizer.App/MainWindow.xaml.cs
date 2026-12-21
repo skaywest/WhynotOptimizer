@@ -1,6 +1,7 @@
 using System.Security.Principal;
 using System.Runtime.InteropServices;
 using WhynotOptimizer.Core.Nvidia;
+using WhynotOptimizer.Core.Backups;
 
 namespace WhynotOptimizer.App;
 
@@ -34,6 +35,105 @@ public partial class MainWindow : System.Windows.Window
 
         selectedPage.Visibility = System.Windows.Visibility.Visible;
         StatusText.Text = "Section opened. This preview is read-only; no system settings have been changed.";
+    }
+
+
+    private async void ApplyNvidiaButton_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        if (!IsAdministrator())
+        {
+            System.Windows.MessageBox.Show(
+                "Run WhynotOptimizer as Administrator before applying NVIDIA configuration changes.",
+                "Administrator required", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+            return;
+        }
+
+        var openApps = new[] { "NVIDIA App", "nvcplui" }
+            .Where(name => System.Diagnostics.Process.GetProcessesByName(name).Length > 0)
+            .ToArray();
+        if (openApps.Length > 0)
+        {
+            System.Windows.MessageBox.Show(
+                "Close NVIDIA App and NVIDIA Control Panel before applying changes. Then scan again.\n\nOpen: " +
+                string.Join(", ", openApps),
+                "NVIDIA applications are running", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+            return;
+        }
+
+        var confirm = System.Windows.MessageBox.Show(
+            "WhynotOptimizer will set existing NVIDIA CONF/JSON LogLevel values to 0 and replace the documented telemetry host in NvTelemetry.json.\n\n" +
+            "Original files will be backed up first. DriverStore, INF files, services, registry, plugins and AI/MCP components will not be changed.\n\nContinue?",
+            "Apply safe NVIDIA logging changes",
+            System.Windows.MessageBoxButton.YesNo,
+            System.Windows.MessageBoxImage.Question);
+        if (confirm != System.Windows.MessageBoxResult.Yes)
+            return;
+
+        NvidiaStatusText.Text = "Re-scanning and preparing verified backups…";
+        try
+        {
+            var scanner = new NvidiaTelemetryScanner();
+            var findings = await Task.Run(scanner.Scan);
+            var backupDirectory = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "WhynotOptimizer", "Backups");
+            var editor = new NvidiaTelemetryFileEditor(new BackupStore());
+            var result = await Task.Run(() => editor.Apply(findings, backupDirectory, "0.1.0-dev"));
+
+            NvidiaStatusText.Text = result.Message;
+            NvidiaResultsText.Text = result.FilesChanged == 0
+                ? result.Message
+                : $"{result.Message}{Environment.NewLine}{Environment.NewLine}" +
+                  $"Files changed: {result.FilesChanged}{Environment.NewLine}" +
+                  $"Backup: {result.BackupPath}";
+
+            var remaining = await Task.Run(scanner.Scan);
+            if (remaining.Count > 0)
+                NvidiaResultsText.Text += Environment.NewLine + Environment.NewLine +
+                    $"Remaining matching files: {remaining.Count}. Review scan results; some files may be unsupported, locked or require separate handling.";
+        }
+        catch (Exception ex)
+        {
+            NvidiaStatusText.Text = "Apply failed. Check the backup and error details.";
+            NvidiaResultsText.Text = ex.Message;
+        }
+    }
+
+    private async void RestoreNvidiaButton_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        if (!IsAdministrator())
+        {
+            System.Windows.MessageBox.Show(
+                "Run WhynotOptimizer as Administrator before restoring protected NVIDIA files.",
+                "Administrator required", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+            return;
+        }
+
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Select a WhynotOptimizer NVIDIA backup",
+            Filter = "WhynotOptimizer backups (*.wno-backup)|*.wno-backup",
+            CheckFileExists = true,
+            Multiselect = false
+        };
+        if (dialog.ShowDialog(this) != true)
+            return;
+
+        NvidiaStatusText.Text = "Validating backup and checking current file hashes…";
+        try
+        {
+            var editor = new NvidiaTelemetryFileEditor(new BackupStore());
+            var result = await Task.Run(() => editor.Restore(dialog.FileName));
+            NvidiaStatusText.Text = $"Restore finished. Restored: {result.FilesRestored}; skipped: {result.FilesSkipped}.";
+            NvidiaResultsText.Text = result.Messages.Count == 0
+                ? "All eligible files were restored. Files changed since the backup are never overwritten."
+                : string.Join(Environment.NewLine, result.Messages);
+        }
+        catch (Exception ex)
+        {
+            NvidiaStatusText.Text = "Restore failed. No unverified backup data was applied.";
+            NvidiaResultsText.Text = ex.Message;
+        }
     }
 
     private async void ScanNvidiaButton_Click(object sender, System.Windows.RoutedEventArgs e)
