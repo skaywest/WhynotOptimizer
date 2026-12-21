@@ -1,0 +1,106 @@
+using Microsoft.Win32;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using WhynotOptimizer.Core.Nvidia;
+
+namespace WhynotOptimizer.Tests.Nvidia;
+
+[TestClass]
+public sealed class NvidiaTelemetryRegistryEditorTests
+{
+    [TestMethod]
+    public void ScanAndApply_RestoreExactExistingRegistryValues()
+    {
+        if (!OperatingSystem.IsWindows())
+            Assert.Inconclusive("Windows Registry tests require Windows.");
+
+        var id = Guid.NewGuid().ToString("N");
+        var rootPath = $@"Software\WhynotOptimizer.Tests\{id}";
+        var basePath = rootPath + @"\Parameters\LocalSystem";
+        var backupPath = Path.Combine(Path.GetTempPath(), "WhynotOptimizer.RegistryTests", id);
+        Directory.CreateDirectory(backupPath);
+
+        try
+        {
+            using (var root = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64))
+            {
+                using var core = root.CreateSubKey(basePath + @"\NvcDispCorePlugin");
+                core!.SetValue("LogLevel", 4, RegistryValueKind.DWord);
+                using var watchdog = root.CreateSubKey(basePath + @"\Watchdog");
+                watchdog!.SetValue("LogLevel", 2, RegistryValueKind.DWord);
+                using var session = root.CreateSubKey(basePath + @"\Watchdog\Session");
+                session!.SetValue("Parameters", "-f path -r -l 3 -p 30000", RegistryValueKind.String);
+            }
+
+            var editor = new NvidiaTelemetryRegistryEditor(null, RegistryHive.CurrentUser, basePath);
+            Assert.AreEqual(3, editor.Scan().Count);
+            var applied = editor.Apply(backupPath, "test");
+            Assert.AreEqual(3, applied.ValuesChanged);
+
+            using (var root = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64))
+            {
+                Assert.AreEqual(0, root.OpenSubKey(basePath + @"\NvcDispCorePlugin")!.GetValue("LogLevel"));
+                Assert.AreEqual(0, root.OpenSubKey(basePath + @"\Watchdog")!.GetValue("LogLevel"));
+                Assert.AreEqual("-f path -r -l 0 -p 30000",
+                    root.OpenSubKey(basePath + @"\Watchdog\Session")!.GetValue("Parameters"));
+            }
+
+            var backup = Directory.GetFiles(backupPath, "*.wno-backup").Single();
+            var restored = editor.Restore(backup);
+            Assert.AreEqual(3, restored.ValuesRestored);
+
+            using (var root = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64))
+            {
+                Assert.AreEqual(4, root.OpenSubKey(basePath + @"\NvcDispCorePlugin")!.GetValue("LogLevel"));
+                Assert.AreEqual(2, root.OpenSubKey(basePath + @"\Watchdog")!.GetValue("LogLevel"));
+                Assert.AreEqual("-f path -r -l 3 -p 30000",
+                    root.OpenSubKey(basePath + @"\Watchdog\Session")!.GetValue("Parameters"));
+            }
+        }
+        finally
+        {
+            using var root = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64);
+            root.DeleteSubKeyTree(rootPath, throwOnMissingSubKey: false);
+            if (Directory.Exists(backupPath))
+                Directory.Delete(backupPath, recursive: true);
+        }
+    }
+
+    [TestMethod]
+    public void Restore_SkipsRegistryValueChangedAfterApply()
+    {
+        if (!OperatingSystem.IsWindows())
+            Assert.Inconclusive("Windows Registry tests require Windows.");
+
+        var id = Guid.NewGuid().ToString("N");
+        var rootPath = $@"Software\WhynotOptimizer.Tests\{id}";
+        var basePath = rootPath + @"\Parameters\LocalSystem";
+        var backupPath = Path.Combine(Path.GetTempPath(), "WhynotOptimizer.RegistryTests", id);
+        Directory.CreateDirectory(backupPath);
+
+        try
+        {
+            using (var root = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64))
+            using (var key = root.CreateSubKey(basePath + @"\Watchdog"))
+                key!.SetValue("LogLevel", 5, RegistryValueKind.DWord);
+
+            var editor = new NvidiaTelemetryRegistryEditor(null, RegistryHive.CurrentUser, basePath);
+            editor.Apply(backupPath, "test");
+
+            using (var root = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64))
+            using (var key = root.OpenSubKey(basePath + @"\Watchdog", writable: true))
+                key!.SetValue("LogLevel", 2, RegistryValueKind.DWord);
+
+            var backup = Directory.GetFiles(backupPath, "*.wno-backup").Single();
+            var restored = editor.Restore(backup);
+            Assert.AreEqual(0, restored.ValuesRestored);
+            Assert.AreEqual(1, restored.ValuesSkipped);
+        }
+        finally
+        {
+            using var root = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64);
+            root.DeleteSubKeyTree(rootPath, throwOnMissingSubKey: false);
+            if (Directory.Exists(backupPath))
+                Directory.Delete(backupPath, recursive: true);
+        }
+    }
+}
