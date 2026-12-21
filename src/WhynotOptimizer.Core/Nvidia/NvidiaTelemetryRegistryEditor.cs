@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -11,6 +12,7 @@ namespace WhynotOptimizer.Core.Nvidia;
 /// Handles only the three existing NVIDIA logging registry values documented
 /// by NVTR. It never creates keys or values and never controls services.
 /// </summary>
+[SupportedOSPlatform("windows")]
 public sealed class NvidiaTelemetryRegistryEditor
 {
     private const string DefaultBasePath =
