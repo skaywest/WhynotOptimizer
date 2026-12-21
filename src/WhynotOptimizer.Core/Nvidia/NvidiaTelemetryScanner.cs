@@ -148,6 +148,7 @@ public sealed class NvidiaTelemetryScanner
                     name.Equals("FileRepository", StringComparison.OrdinalIgnoreCase) ||
                     name.Equals("Installer2", StringComparison.OrdinalIgnoreCase) ||
                     name.Equals("Download", StringComparison.OrdinalIgnoreCase) ||
+                    name.Equals("Downloads", StringComparison.OrdinalIgnoreCase) ||
                     name.Equals("Temp", StringComparison.OrdinalIgnoreCase) ||
                     name.Equals("Logs", StringComparison.OrdinalIgnoreCase))
                     continue;
