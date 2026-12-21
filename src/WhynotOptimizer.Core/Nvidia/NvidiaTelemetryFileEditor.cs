@@ -190,9 +190,9 @@ public sealed class NvidiaTelemetryFileEditor
     {
         var extension = Path.GetExtension(path);
         var modified = extension.Equals(".json", StringComparison.OrdinalIgnoreCase)
-            ? JsonLogLevel.Replace(content, ${prefix}0)
+            ? JsonLogLevel.Replace(content, "${prefix}0")
             : extension.Equals(".conf", StringComparison.OrdinalIgnoreCase)
-                ? ConfLogLevel.Replace(content, ${prefix}0)
+                ? ConfLogLevel.Replace(content, "${prefix}0")
                 : content;
 
         if (Path.GetFileName(path).Equals("NvTelemetry.json", StringComparison.OrdinalIgnoreCase))
