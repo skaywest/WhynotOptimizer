@@ -144,12 +144,14 @@ public sealed class NvidiaTelemetryFileEditor
 
         foreach (var entry in manifest.Entries)
         {
-            if (!string.Equals(entry.ValueKind, "FileBytes", StringComparison.Ordinal) ||
-                entry.OriginalValue is null || entry.AppliedValueSha256 is null ||
+            if (!string.Equals(entry.ValueKind, "FileBytes", StringComparison.Ordinal))
+                continue;
+
+            if (entry.OriginalValue is null || entry.AppliedValueSha256 is null ||
                 !IsAllowedNvidiaFile(entry.Target))
             {
                 skipped++;
-                messages.Add($"Skipped unsupported or out-of-scope entry: {entry.Id}");
+                messages.Add($"Skipped invalid or out-of-scope file entry: {entry.Id}");
                 continue;
             }
 
