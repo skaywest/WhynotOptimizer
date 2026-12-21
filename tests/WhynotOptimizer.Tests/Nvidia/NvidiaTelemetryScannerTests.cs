@@ -83,4 +83,19 @@ public sealed class NvidiaTelemetryScannerTests
 
         Assert.AreEqual(original, File.ReadAllText(path));
     }
+    [TestMethod]
+    public void ScanRoots_DoesNotMatchMultiDigitLogLevels()
+    {
+        var json = Path.Combine(_root, "multi.json");
+        var conf = Path.Combine(_root, "multi.conf");
+        File.WriteAllText(json, """{"logLevel":10}""");
+        File.WriteAllText(conf, """LogLevel=60""");
+
+        var results = new NvidiaTelemetryScanner().ScanRoots(new[] { _root });
+
+        Assert.AreEqual(0, results.Count);
+        Assert.AreEqual("""{"logLevel":10}""", File.ReadAllText(json));
+        Assert.AreEqual("LogLevel=60", File.ReadAllText(conf));
+    }
+
 }
