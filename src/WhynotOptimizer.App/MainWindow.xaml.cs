@@ -38,6 +38,27 @@ public partial class MainWindow : System.Windows.Window
     }
 
 
+
+    private static string[] GetOpenNvidiaUiApps()
+    {
+        var open = new List<string>();
+        foreach (var name in new[] { "NVIDIA App", "nvcplui" })
+        {
+            var processes = System.Diagnostics.Process.GetProcessesByName(name);
+            try
+            {
+                if (processes.Length > 0)
+                    open.Add(name);
+            }
+            finally
+            {
+                foreach (var process in processes)
+                    process.Dispose();
+            }
+        }
+        return open.ToArray();
+    }
+
     private async void ApplyNvidiaButton_Click(object sender, System.Windows.RoutedEventArgs e)
     {
         if (!IsAdministrator())
@@ -48,9 +69,7 @@ public partial class MainWindow : System.Windows.Window
             return;
         }
 
-        var openApps = new[] { "NVIDIA App", "nvcplui" }
-            .Where(name => System.Diagnostics.Process.GetProcessesByName(name).Length > 0)
-            .ToArray();
+        var openApps = GetOpenNvidiaUiApps();
         if (openApps.Length > 0)
         {
             System.Windows.MessageBox.Show(
